@@ -1,0 +1,793 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101610">
+<title>Operation GEM | Jessica</title>
+
+<style>
+:root {
+  --green:#9bd875;
+  --lime:#c8f28b;
+  --orange:#f5a442;
+  --yellow:#f2d36e;
+  --magenta:#d94e9c;
+  --text:#f5f0e9;
+  --muted:#c0c0b5;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  min-height:100vh;
+  background:
+    linear-gradient(180deg,rgba(8,13,9,.72),rgba(8,13,9,.88)),
+    url("gem-background.png") center top / cover fixed;
+  color:var(--text);
+  font-family:Georgia,"Times New Roman",serif;
+  overflow-x:hidden;
+}
+
+button,input,textarea { font:inherit; }
+button { cursor:pointer; }
+
+#particles {
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:5;
+}
+
+.particle {
+  position:absolute;
+  top:-15px;
+  border-radius:50%;
+  animation:fall linear infinite;
+}
+
+@keyframes fall {
+  to { transform:translate(30px,110vh) rotate(360deg); }
+}
+
+.scan {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+  background:linear-gradient(transparent,rgba(155,216,117,.035),transparent);
+  background-size:100% 220px;
+  animation:scan 8s linear infinite;
+}
+
+@keyframes scan {
+  from { background-position:0 -220px; }
+  to { background-position:0 100vh; }
+}
+
+.container {
+  position:relative;
+  z-index:2;
+  width:min(100% - 26px,570px);
+  margin:auto;
+  padding:45px 0 60px;
+}
+
+.panel {
+  background:rgba(13,20,14,.91);
+  border:1px solid #9bd87588;
+  border-radius:17px;
+  padding:24px 19px;
+  box-shadow:0 12px 45px #000b, inset 0 0 25px #9bd8750b;
+  margin-bottom:18px;
+  backdrop-filter:blur(7px);
+}
+
+.hero {
+  min-height:85vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:25px 5px;
+}
+
+.eyebrow {
+  color:var(--green);
+  font: bold 11px Arial,sans-serif;
+  letter-spacing:4px;
+  margin-bottom:25px;
+  text-shadow:0 0 12px #9bd87588;
+}
+
+h1 {
+  font: bold clamp(39px,10vw,59px) Arial,sans-serif;
+  line-height:1.04;
+  letter-spacing:-2px;
+  color:var(--green);
+  margin:0 0 20px;
+  text-shadow:0 0 30px #9bd87566;
+}
+
+.hero h2 {
+  font-size:36px;
+  color:var(--orange);
+  font-style:italic;
+  font-weight:normal;
+  margin:0 0 23px;
+}
+
+.hero p {
+  font-size:20px;
+  line-height:1.55;
+  max-width:440px;
+}
+
+.green { color:var(--green); }
+.orange { color:var(--orange); }
+.yellow { color:var(--yellow); }
+.magenta { color:var(--magenta); }
+
+.primary {
+  background:linear-gradient(135deg,#b5e98a,#578f4d);
+  color:#102010;
+  border:1px solid #d6ffb1;
+  border-radius:10px;
+  padding:15px 24px;
+  font-weight:bold;
+  box-shadow:0 0 20px #9bd87544;
+  transition:.2s;
+}
+
+.primary:hover { transform:translateY(-2px); }
+
+.secondary {
+  background:#171b18;
+  border:1px solid #a68b7b;
+  color:white;
+  border-radius:10px;
+  padding:14px 23px;
+}
+
+.button-row {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:13px;
+  width:100%;
+  position:relative;
+  margin-top:15px;
+}
+
+#noBtn { touch-action:none; }
+
+.section-title {
+  color:var(--green);
+  font-size:24px;
+  font-weight:normal;
+  margin:0 0 10px;
+}
+
+.subtitle {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+  margin:0 0 22px;
+}
+
+.category-title {
+  font-size:19px;
+  margin:23px 0 12px;
+  color:var(--orange);
+}
+
+.options {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.option {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:56px;
+  border:1px solid #52694d;
+  border-radius:10px;
+  background:rgba(22,33,23,.95);
+  padding:12px 10px;
+  font-size:14px;
+  line-height:1.35;
+  cursor:pointer;
+}
+
+.option:has(input:checked) {
+  border-color:var(--green);
+  background:#304b31;
+  box-shadow:0 0 14px #9bd87533;
+}
+
+.option input {
+  accent-color:var(--green);
+  width:17px;
+  height:17px;
+  flex-shrink:0;
+}
+
+.field {
+  display:block;
+  width:100%;
+  padding:14px;
+  border-radius:10px;
+  border:1px solid #61775b;
+  background:#101710;
+  color:white;
+  margin-top:10px;
+  outline:none;
+}
+
+.field:focus { border-color:var(--green); }
+
+textarea.field {
+  min-height:110px;
+  resize:vertical;
+}
+
+.step {
+  display:none;
+  animation:appear .4s ease;
+}
+
+.step.active { display:block; }
+
+@keyframes appear {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.progress {
+  height:3px;
+  background:#273429;
+  border-radius:10px;
+  margin-bottom:20px;
+  overflow:hidden;
+}
+
+.progress-bar {
+  height:100%;
+  background:linear-gradient(90deg,var(--green),var(--orange),var(--magenta));
+}
+
+.back {
+  background:transparent;
+  color:var(--muted);
+  border:0;
+  padding:13px 2px 3px;
+  margin-top:10px;
+}
+
+.calendar {
+  background:rgba(12,20,13,.95);
+  border:1px solid #61775b;
+  border-radius:12px;
+  padding:13px;
+  margin-top:14px;
+}
+
+.month {
+  text-align:center;
+  color:var(--green);
+  font-size:19px;
+  margin:9px 0 15px;
+}
+
+.calendar-grid {
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:5px;
+}
+
+.weekday {
+  text-align:center;
+  color:var(--orange);
+  font-size:11px;
+  padding:5px 0;
+}
+
+.day {
+  aspect-ratio:1;
+  border:1px solid #3c543d;
+  border-radius:7px;
+  background:#202b21;
+  color:white;
+  display:grid;
+  place-items:center;
+  font-size:13px;
+}
+
+.day:disabled { opacity:.15; }
+
+.day.selected {
+  background:#568d4b;
+  color:white;
+  border-color:var(--lime);
+  box-shadow:0 0 10px #9bd87566;
+}
+
+.day.highlight { border:2px solid var(--orange); }
+
+.day.highlight.selected { background:#98632f; }
+
+.legend {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  text-align:center;
+  margin-top:12px;
+}
+
+.summary {
+  background:#101710;
+  border:1px solid #61775b;
+  border-radius:12px;
+  padding:16px;
+  white-space:pre-line;
+  line-height:1.7;
+  font-size:14px;
+  margin:20px 0;
+}
+
+.music {
+  position:fixed;
+  right:13px;
+  top:13px;
+  z-index:20;
+  background:#152017ee;
+  border:1px solid #9bd87599;
+  color:var(--green);
+  border-radius:30px;
+  padding:11px 14px;
+  font-size:12px;
+  backdrop-filter:blur(8px);
+}
+
+.small {
+  color:var(--muted);
+  text-align:center;
+  font-size:12px;
+  line-height:1.5;
+  margin-top:17px;
+}
+
+@media(max-width:380px) {
+  .options { grid-template-columns:1fr; }
+  .panel { padding:19px 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="particles"></div>
+<div class="scan"></div>
+
+<audio id="music" src="music.mp3" loop preload="none"></audio>
+<button class="music" id="musicButton" onclick="toggleMusic()" hidden>
+♫ Musik starten
+</button>
+
+<main class="container">
+
+<!-- START -->
+<section class="step active" id="step1">
+  <div class="hero">
+    <div class="eyebrow">CLASSIFIED · SPECIAL OPERATION</div>
+
+    <h1>OPERATION<br>GEM</h1>
+    <h2>Jessica.</h2>
+
+    <p>
+      Bist du bereit für unser erstes von vielen Treffen?
+      <span class="green">😏</span>
+    </p>
+
+    <p class="yellow">Ich habe da etwas vorbereitet, Kleines.</p>
+
+    <div class="button-row">
+      <button class="primary" onclick="startMission()">
+        Mission annehmen 😈
+      </button>
+      <button class="secondary" id="noBtn">Ablehnen 🙃</button>
+    </div>
+
+    <p class="small">HAMBURG · EINSATZBEGINN 29.12.2026</p>
+  </div>
+</section>
+
+<!-- DATE IDEAS -->
+<section class="step" id="step2">
+  <div class="progress"><div class="progress-bar" style="width:33%"></div></div>
+
+  <div class="panel">
+    <div class="eyebrow">PHASE 01 · MISSION PLANNING</div>
+    <h2 class="section-title">Was schwebt dir vor, Kleines?</h2>
+    <p class="subtitle">
+      Ich habe ein paar Ideen. Du darfst auswählen, kombinieren oder mich überraschen. 😉
+    </p>
+
+    <div class="category-title">☕ Kaffee & entspannte Missionen</div>
+
+    <div class="options">
+      <label class="option"><input type="checkbox" name="date" value="Kaffee trinken">Kaffee trinken ☕</label>
+      <label class="option"><input type="checkbox" name="date" value="Café und Kuchen">Café & Kuchen 🍰</label>
+      <label class="option"><input type="checkbox" name="date" value="Gemeinsam essen gehen">Gemeinsam essen gehen</label>
+      <label class="option"><input type="checkbox" name="date" value="Asiatisch essen gehen">Asiatisch essen 😁</label>
+      <label class="option"><input type="checkbox" name="date" value="Spaziergang und Kaffee">Spaziergang & Kaffee</label>
+      <label class="option"><input type="checkbox" name="date" value="Dinosaurier entdecken">Dinosaurier entdecken 🦖</label>
+    </div>
+
+    <input class="field" id="relaxedCustom" placeholder="Deine eigene entspannte Idee ...">
+
+    <div class="category-title">🔥 Action & besondere Missionen</div>
+
+    <div class="options">
+      <label class="option"><input type="checkbox" name="date" value="Tischtennis">Tischtennis</label>
+      <label class="option"><input type="checkbox" name="date" value="Bowling">Bowling 🎳</label>
+      <label class="option"><input type="checkbox" name="date" value="Billard">Billard</label>
+      <label class="option"><input type="checkbox" name="date" value="Indoor-Minigolf">Indoor-Minigolf</label>
+      <label class="option"><input type="checkbox" name="date" value="Indoor-Paintball">Indoor-Paintball</label>
+      <label class="option"><input type="checkbox" name="date" value="Klettern">Klettern</label>
+      <label class="option"><input type="checkbox" name="date" value="Lasertag">Lasertag</label>
+      <label class="option"><input type="checkbox" name="date" value="Indoor-Kartfahren">Indoor-Kartfahren 🏁</label>
+    </div>
+
+    <input class="field" id="activeCustom" placeholder="Deine eigene aktive Idee ...">
+
+    <p class="small">
+      Du kannst mehrere Dinge auswählen. Ich bin gespannt, wofür du dich entscheidest. 😈
+    </p>
+
+    <button class="primary" style="width:100%;margin-top:22px" onclick="goCalendar()">
+      Weiter zur Terminplanung →
+    </button>
+    <button class="back" onclick="showStep(1)">← Zurück</button>
+  </div>
+</section>
+
+<!-- CALENDAR -->
+<section class="step" id="step3">
+  <div class="progress"><div class="progress-bar" style="width:60%"></div></div>
+
+  <div class="panel">
+    <div class="eyebrow">PHASE 02 · TIME & LOCATION</div>
+    <h2 class="section-title">Wann hast du Zeit, Kleines?</h2>
+
+    <p class="subtitle">
+      Am 29. Dezember bist du sowieso in Hamburg im Büro.
+      Das könnte ein ziemlich guter Ausgangspunkt sein. 😏
+    </p>
+
+    <div id="calendars"></div>
+
+    <p class="legend">
+      Markiere alle Tage, an denen du Zeit hast.
+      Der 29. Dezember ist orange hervorgehoben.
+      Mehrere Termine sind möglich.
+    </p>
+
+    <button class="primary" style="width:100%;margin-top:22px" onclick="showStep(4)">
+      Weiter →
+    </button>
+    <button class="back" onclick="showStep(2)">← Zurück</button>
+  </div>
+</section>
+
+<!-- OUTFIT -->
+<section class="step" id="step4">
+  <div class="progress"><div class="progress-bar" style="width:82%"></div></div>
+
+  <div class="panel">
+    <div class="eyebrow">PHASE 03 · PERSONAL INTELLIGENCE</div>
+    <h2 class="section-title">Noch eine kleine Frage ...</h2>
+
+    <p style="font-size:19px;line-height:1.6">
+      Wie würdest du dich für unser Date anziehen?
+    </p>
+
+    <p class="green" style="line-height:1.6">
+      Schreib einfach auf, was dir als Erstes in den Sinn kommt.
+    </p>
+
+    <p style="line-height:1.6">
+      Ich muss mich schließlich mental darauf vorbereiten,
+      bei deiner Erscheinung nicht den Faden zu verlieren. 😮‍💨
+    </p>
+
+    <textarea id="outfit" class="field" placeholder="Ich würde wahrscheinlich ..."></textarea>
+
+    <p class="small">Ich bin gespannt auf deine Antwort. 😉</p>
+
+    <button class="primary" style="width:100%;margin-top:22px" onclick="showStep(5)">
+      Mission abschließen 😈
+    </button>
+    <button class="back" onclick="showStep(3)">← Zurück</button>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="step" id="step5">
+  <div class="progress"><div class="progress-bar" style="width:100%"></div></div>
+
+  <div class="panel">
+    <div class="eyebrow" style="text-align:center">MISSION STATUS · READY</div>
+
+    <h2 class="section-title" style="text-align:center;font-size:30px">
+      Jessica.
+    </h2>
+
+    <p style="font-size:23px;line-height:1.55;text-align:center">
+      Ich weiß ziemlich genau, was ich will.
+    </p>
+
+    <p class="green" style="font-size:26px;text-align:center;font-weight:bold">
+      Zeit mit dir.
+    </p>
+
+    <p style="text-align:center;line-height:1.7;font-size:18px">
+      Und ich habe nicht vor, dich so schnell wieder gehen zu lassen. 😈
+    </p>
+
+    <div class="summary" id="summary"></div>
+
+    <button class="primary" style="width:100%" onclick="sendWhatsApp()">
+      Einsatzdaten übermitteln 💚
+    </button>
+
+    <p class="small">Ich freue mich darauf, dich kennenzulernen, Jessica. ❤️</p>
+
+    <button class="back" onclick="showStep(4)">← Noch etwas ändern</button>
+  </div>
+</section>
+
+<!-- NO -->
+<section class="step" id="step6">
+  <div class="hero">
+    <div class="eyebrow">MISSION NOT TERMINATED</div>
+    <h1>Das war nicht die richtige Antwort. 😏</h1>
+    <p class="green">Versuch es lieber noch einmal, Kleines.</p>
+    <button class="primary" onclick="showStep(1)">Zurück</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+// Schneefall und farbige Funken
+const particles = document.getElementById("particles");
+const colors = ["#9bd875","#f5a442","#f2d36e","#d94e9c"];
+
+for(let i=0;i<65;i++){
+  const p=document.createElement("span");
+  p.className="particle";
+  const color=colors[Math.floor(Math.random()*colors.length)];
+
+  p.style.left=Math.random()*100+"%";
+  p.style.width=(2+Math.random()*3)+"px";
+  p.style.height=p.style.width;
+  p.style.background=color;
+  p.style.boxShadow="0 0 12px 3px "+color+"88";
+  p.style.animationDuration=(7+Math.random()*14)+"s";
+  p.style.animationDelay=(-Math.random()*20)+"s";
+  p.style.opacity=.3+Math.random()*.7;
+
+  particles.appendChild(p);
+}
+
+// Navigation
+function showStep(n){
+  document.querySelectorAll(".step").forEach(s=>s.classList.remove("active"));
+  document.getElementById("step"+n).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(n===5) updateSummary();
+}
+
+// Musik
+const music=document.getElementById("music");
+const musicButton=document.getElementById("musicButton");
+
+async function startMission(){
+  showStep(2);
+  musicButton.hidden=false;
+
+  try{
+    await music.play();
+    musicButton.textContent="♫ Musik an";
+  }catch(e){
+    musicButton.textContent="♫ Musik starten";
+  }
+}
+
+async function toggleMusic(){
+  if(music.paused){
+    try{
+      await music.play();
+      musicButton.textContent="♫ Musik an";
+    }catch(e){
+      musicButton.textContent="♫ Musik starten";
+    }
+  }else{
+    music.pause();
+    musicButton.textContent="♫ Musik aus";
+  }
+}
+
+// Ausweichender Nein-Button
+const noBtn=document.getElementById("noBtn");
+let dodges=0;
+
+function dodge(){
+  const r=noBtn.getBoundingClientRect();
+  const maxX=Math.max(8,window.innerWidth-r.width-16);
+  const maxY=Math.max(8,window.innerHeight-r.height-16);
+
+  noBtn.style.position="fixed";
+  noBtn.style.left=Math.random()*maxX+"px";
+  noBtn.style.top=Math.random()*maxY+"px";
+
+  dodges++;
+  if(dodges>2) noBtn.textContent="Wirklich? 🤨";
+}
+
+noBtn.addEventListener("mouseenter",dodge);
+noBtn.addEventListener("touchstart",e=>{
+  e.preventDefault();
+  dodge();
+},{passive:false});
+noBtn.addEventListener("click",e=>{
+  e.preventDefault();
+  dodge();
+});
+
+// Date-Auswahl
+function getDates(){
+  const selected=[...document.querySelectorAll('input[name="date"]:checked')]
+    .map(x=>x.value);
+
+  const relaxed=document.getElementById("relaxedCustom").value.trim();
+  const active=document.getElementById("activeCustom").value.trim();
+
+  if(relaxed) selected.push("Eigene entspannte Idee: "+relaxed);
+  if(active) selected.push("Eigene aktive Idee: "+active);
+
+  return [...new Set(selected)];
+}
+
+function goCalendar(){
+  if(getDates().length===0){
+    alert("Such dir wenigstens eine Sache aus, Kleines. 😉");
+    return;
+  }
+  showStep(3);
+}
+
+// Kalender
+const selectedDays=new Set();
+const calendarRoot=document.getElementById("calendars");
+
+const monthNames=[
+  "Januar","Februar","März","April","Mai","Juni",
+  "Juli","August","September","Oktober","November","Dezember"
+];
+
+const weekdays=["Mo","Di","Mi","Do","Fr","Sa","So"];
+
+function renderMonth(year,month){
+  const wrapper=document.createElement("div");
+  wrapper.className="calendar";
+
+  const heading=document.createElement("div");
+  heading.className="month";
+  heading.textContent=monthNames[month]+" "+year;
+  wrapper.appendChild(heading);
+
+  const grid=document.createElement("div");
+  grid.className="calendar-grid";
+
+  weekdays.forEach(w=>{
+    const d=document.createElement("div");
+    d.className="weekday";
+    d.textContent=w;
+    grid.appendChild(d);
+  });
+
+  const offset=(new Date(year,month,1).getDay()+6)%7;
+  const count=new Date(year,month+1,0).getDate();
+
+  for(let i=0;i<offset;i++){
+    grid.appendChild(document.createElement("div"));
+  }
+
+  for(let day=1;day<=count;day++){
+    const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+
+    const btn=document.createElement("button");
+    btn.className="day";
+    btn.textContent=day;
+
+    if(key<"2026-12-29" || key>"2027-01-31"){
+      btn.disabled=true;
+    }else{
+      if(key==="2026-12-29") btn.classList.add("highlight");
+      if(selectedDays.has(key)) btn.classList.add("selected");
+
+      btn.addEventListener("click",()=>{
+        if(selectedDays.has(key)){
+          selectedDays.delete(key);
+          btn.classList.remove("selected");
+        }else{
+          selectedDays.add(key);
+          btn.classList.add("selected");
+        }
+      });
+    }
+
+    grid.appendChild(btn);
+  }
+
+  wrapper.appendChild(grid);
+  calendarRoot.appendChild(wrapper);
+}
+
+renderMonth(2026,11);
+renderMonth(2027,0);
+
+// Zusammenfassung
+function formatDate(s){
+  const [y,m,d]=s.split("-");
+  return d+"."+m+"."+y;
+}
+
+function updateSummary(){
+  const dates=getDates();
+  const free=[...selectedDays].sort().map(formatDate);
+  const outfit=document.getElementById("outfit").value.trim();
+
+  let result="JESSICAS DATE-AUSWAHL ❤️\n\n";
+
+  result+="WAS WIR MACHEN KÖNNTEN:\n";
+  result+=dates.length
+    ?dates.map(x=>"• "+x).join("\n")
+    :"Keine Auswahl";
+
+  result+="\n\nMEINE FREIEN TAGE:\n";
+  result+=free.length
+    ?free.map(x=>"• "+x).join("\n")
+    :"Noch keine Tage ausgewählt";
+
+  result+="\n\nMEIN OUTFIT-GEDANKE:\n";
+  result+=outfit||"Das bleibt vorerst geheim. 😉";
+
+  document.getElementById("summary").textContent=result;
+}
+
+// WhatsApp
+function sendWhatsApp(){
+  updateSummary();
+
+  const message=
+    "Hey! Hier sind meine Antworten auf deine Einladung. 😏❤️\n\n"+
+    document.getElementById("summary").textContent;
+
+  window.open(
+    "https://wa.me/?text="+encodeURIComponent(message),
+    "_blank"
+  );
+}
+</script>
+
+</body>
+</html>
